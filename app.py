@@ -34,7 +34,7 @@ limiter = Limiter(
 )
 
 # ── Gemini AI ─────────────────────────────────────────────────────────────────
-GEMINI_API_KEY = 'AQ.Ab8RN6KwBHTSA5v9GnqOm38tiuXPi7iNAuF_PSdh9Rwhp2VntQ'
+GEMINI_API_KEY = 'your-api-key-here'
 client = genai.Client(api_key=GEMINI_API_KEY)
 
 # ── Google reCAPTCHA ──────────────────────────────────────────────────────────
