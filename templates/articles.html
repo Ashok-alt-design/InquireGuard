@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InquireGuard — Articles</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body { background: var(--bg); overflow-y: auto; }
+    .page { max-width: 1000px; margin: 0 auto; padding: 80px 24px 60px; }
+    .page-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 64px;
+      background: rgba(7,11,20,0.90);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-brand {
+      font-size: 1.2rem; font-weight: 700;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .articles-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px; margin-top: 32px;
+    }
+    .article-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px;
+      transition: border-color .2s, transform .2s;
+      text-decoration: none; display: block;
+    }
+    .article-card:hover { border-color: rgba(59,158,221,0.3); transform: translateY(-3px); }
+    .article-date { font-size: .75rem; color: var(--muted); margin-bottom: 10px; }
+    .article-title { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    .article-excerpt { font-size: .875rem; color: var(--muted); line-height: 1.7; }
+    .article-author { font-size: .78rem; color: var(--accent); margin-top: 14px; font-weight: 600; }
+    .back-link { color: var(--muted); text-decoration: none; font-size: .9rem; }
+    .back-link:hover { color: var(--accent); }
+    .empty { text-align: center; padding: 60px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <nav class="page-nav">
+    <div class="nav-brand">🛡️ InquireGuard</div>
+    <a href="/" class="back-link">← Back to Home</a>
+  </nav>
+
+  <div class="page">
+    <div style="margin-bottom:8px;">
+      <h1 style="font-size:1.8rem;font-weight:700;background:linear-gradient(135deg,#fff,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Articles & Insights</h1>
+      <p style="color:var(--muted);margin-top:6px;">Latest news and articles from AI-Solutions</p>
+    </div>
+
+    {% if articles %}
+    <div class="articles-grid">
+      {% for article in articles %}
+      <a href="/articles/{{ article.id }}" class="article-card">
+        <div class="article-date">{{ article.created_at.strftime('%d %B %Y') }}</div>
+        <div class="article-title">{{ article.title }}</div>
+        <p class="article-excerpt">{{ article.content[:150] }}{% if article.content|length > 150 %}...{% endif %}</p>
+        <div class="article-author">By {{ article.author }}</div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">No articles published yet.</div>
+    {% endif %}
+  </div>
+</body>
+</html>

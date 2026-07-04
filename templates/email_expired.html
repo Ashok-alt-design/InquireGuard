@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Link Expired — InquireGuard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="card-header">
+        <div class="logo-mark">⏰</div>
+        <h1 class="card-title">Link Expired</h1>
+        <p class="card-subtitle">This verification link has expired</p>
+      </div>
+      <div class="alert alert-error">
+        <span class="alert-icon">⚠</span>
+        Email verification links expire after 30 minutes.
+        Please register again to receive a new link.
+      </div>
+      <a href="/register" class="btn-primary"
+         style="display:block;text-align:center;text-decoration:none;margin-top:16px;">
+        Register Again →
+      </a>
+    </div>
+  </div>
+</body>
+</html>

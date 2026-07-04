@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Authenticator Code — InquireGuard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+
+  <div class="auth-container">
+    <div class="auth-card">
+
+      <div class="card-header">
+        <div class="logo-mark">📱</div>
+        <h1 class="card-title">Authenticator Code</h1>
+        <p class="card-subtitle">Enter the 6-digit code from Google Authenticator</p>
+      </div>
+
+      <div class="mfa-info-box">
+        <span class="mfa-step-badge">Factor 2 of 3</span>
+        <p>Open <strong>Google Authenticator</strong> on your phone and enter the code for <strong>InquireGuard</strong>.</p>
+      </div>
+
+      {% if error %}
+      <div class="alert alert-error">
+        <span class="alert-icon">⚠</span> {{ error }}
+      </div>
+      {% endif %}
+
+      <form method="POST" action="/verify-totp">
+        <div class="form-group">
+          <label for="totp_code">6-Digit Code</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔢</span>
+            <input type="text" id="totp_code" name="totp_code"
+                   placeholder="000000" maxlength="6"
+                   pattern="[0-9]{6}" required autocomplete="off"
+                   style="letter-spacing:.3em;font-size:1.2rem;text-align:center;"/>
+          </div>
+          <small class="hint">Code refreshes every 30 seconds</small>
+        </div>
+        <button type="submit" class="btn-primary">Verify Code →</button>
+      </form>
+
+      <div class="totp-timer" id="totpTimer"></div>
+
+      <p class="switch-link"><a href="/logout">← Back to Login</a></p>
+    </div>
+  </div>
+
+  <script>
+    // Countdown timer showing seconds until code refreshes
+    function updateTimer() {
+      const sec  = 30 - (Math.floor(Date.now() / 1000) % 30);
+      const el   = document.getElementById('totpTimer');
+      el.textContent = `Code refreshes in ${sec}s`;
+      el.style.color = sec <= 5 ? '#F87171' : '#6EE7B7';
+    }
+    updateTimer();
+    setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>

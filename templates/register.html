@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Account — InquireGuard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+  <style>
+    .auth-card { max-width: 700px; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-row .form-group { margin-bottom: 0; }
+
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 600px) {
+      .form-row, .bottom-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+
+  <div class="auth-container">
+    <div class="auth-card">
+
+      <div class="card-header">
+        <div class="logo-mark">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <path d="M16 2L4 8V16C4 22.6 9.4 28.7 16 30C22.6 28.7 28 22.6 28 16V8L16 2Z" fill="url(#sg1)"/>
+            <path d="M11 16L14 19L21 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="sg1" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#6EE7B7"/><stop offset="1" stop-color="#3B82F6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1 class="card-title">Create Account</h1>
+        <p class="card-subtitle">Join InquireGuard — protected from the ground up</p>
+      </div>
+
+      {% if errors %}
+      <div class="alert alert-error">
+        <span class="alert-icon">⚠</span>
+        <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+
+      <form method="POST" action="/register" id="registerForm">
+
+        <!-- Row 1: Username + Email -->
+        <div class="form-row" style="margin-bottom:20px;">
+          <div class="form-group">
+            <label for="username">Username</label>
+            <div class="input-wrap">
+              <span class="input-icon">👤</span>
+              <input type="text" id="username" name="username"
+                     value="{{ username or '' }}"
+                     placeholder="e.g. john_doe" required autocomplete="off"/>
+            </div>
+            <small class="hint">Letters, numbers, and underscores only</small>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <div class="input-wrap">
+              <span class="input-icon">✉</span>
+              <input type="email" id="email" name="email"
+                     value="{{ email or '' }}"
+                     placeholder="you@example.com" required/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Password + Confirm Password -->
+        <div class="form-row" style="margin-bottom:20px;">
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="password" name="password"
+                     placeholder="Create a strong password" required/>
+              <button type="button" class="toggle-pw" onclick="togglePw('password')">👁</button>
+            </div>
+            <div class="strength-meter">
+              <div class="strength-bar">
+                <div class="strength-fill" id="strengthFill"></div>
+              </div>
+              <span class="strength-label" id="strengthLabel">—</span>
+            </div>
+            <div class="pw-feedback" id="pwFeedback"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirm_password">Confirm Password</label>
+            <div class="input-wrap">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="confirm_password" name="confirm_password"
+                     placeholder="Repeat your password" required/>
+              <button type="button" class="toggle-pw" onclick="togglePw('confirm_password')">👁</button>
+            </div>
+            <small class="match-msg" id="matchMsg"></small>
+          </div>
+        </div>
+
+        <!-- Row 3: reCAPTCHA + Password Requirements -->
+        <div class="bottom-row" style="margin-bottom:20px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Human Verification</label>
+            <div class="recaptcha-wrap">
+              <div class="g-recaptcha"
+                   data-sitekey="{{ site_key }}"
+                   data-theme="dark"
+                   data-size="normal">
+              </div>
+            </div>
+          </div>
+
+          <div class="pw-requirements" style="margin-bottom:0;">
+            <p class="req-title">Password must include:</p>
+            <ul>
+              <li id="req-len">At least 8 characters</li>
+              <li id="req-upper">One uppercase letter (A-Z)</li>
+              <li id="req-lower">One lowercase letter (a-z)</li>
+              <li id="req-num">One number (0-9)</li>
+              <li id="req-special">One special character (!@#$%…)</li>
+            </ul>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Create Account →</button>
+        <p class="switch-link">Already have an account? <a href="/login">Sign in</a></p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const pwEl = document.getElementById('password');
+
+    pwEl.addEventListener('input', async () => {
+      const pw = pwEl.value;
+      updateReqs(pw);
+      if (!pw) {
+        document.getElementById('strengthFill').style.width = '0';
+        document.getElementById('strengthLabel').textContent = '—';
+        document.getElementById('pwFeedback').innerHTML = '';
+        return;
+      }
+      const res = await fetch('/check_password_strength', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({password: pw})
+      });
+      const d   = await res.json();
+      const pct = {'Weak':'25%','Moderate':'50%','Strong':'75%','Very Strong':'100%'};
+      const cls = {'Weak':'weak','Moderate':'moderate','Strong':'strong','Very Strong':'very-strong'};
+      const fill = document.getElementById('strengthFill');
+      const lbl  = document.getElementById('strengthLabel');
+      fill.style.width = pct[d.strength] || '0';
+      fill.className   = 'strength-fill ' + (cls[d.strength] || '');
+      lbl.textContent  = d.strength;
+      lbl.className    = 'strength-label ' + (cls[d.strength] || '');
+      document.getElementById('pwFeedback').innerHTML =
+        d.feedback.map(f => `<span class="fb-item">• ${f}</span>`).join('');
+    });
+
+    function updateReqs(pw) {
+      const s = (id, ok) => document.getElementById(id).classList.toggle('met', ok);
+      s('req-len',     pw.length >= 8);
+      s('req-upper',   /[A-Z]/.test(pw));
+      s('req-lower',   /[a-z]/.test(pw));
+      s('req-num',     /\d/.test(pw));
+      s('req-special', /[!@#$%^&*(),.?":{}|<>]/.test(pw));
+    }
+
+    document.getElementById('confirm_password').addEventListener('input', function () {
+      const m  = document.getElementById('matchMsg');
+      const ok = this.value === pwEl.value;
+      m.textContent = ok ? '✓ Passwords match' : '✗ Passwords do not match';
+      m.style.color = ok ? '#6EE7B7' : '#F87171';
+    });
+
+    function togglePw(id) {
+      const el = document.getElementById(id);
+      el.type  = el.type === 'password' ? 'text' : 'password';
+    }
+  </script>
+</body>
+</html>

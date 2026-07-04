@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InquireGuard - Submit Inquiry</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .inquiry-page {
+            min-height: 100vh;
+            background: var(--bg);
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .inquiry-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .inquiry-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .inquiry-header p {
+            color: var(--muted);
+            margin-top: 8px;
+            font-size: 1rem;
+        }
+
+        .inquiry-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 32px;
+            align-items: stretch;
+        }
+
+        .inquiry-form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .inquiry-form-card h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 24px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .contact-info-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .contact-info-card h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 24px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .contact-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: rgba(59,158,221,0.12);
+            border: 1px solid rgba(59,158,221,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .contact-detail h4 {
+            font-size: .85rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 4px;
+        }
+
+        .contact-detail p {
+            font-size: .95rem;
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .map-container {
+            margin-top: 18px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            flex: 1;
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            min-height: 200px;
+            border: none;
+            display: block;
+        }
+
+        .divider-line {
+            height: 1px;
+            background: var(--border);
+            margin: 14px 0;
+        }
+
+        .follow-us-section {
+            margin-top: 18px;
+        }
+
+        .follow-us-section h4 {
+            font-size: .85rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 12px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 12px;
+        }
+
+        .social-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            text-decoration: none;
+            transition: border-color .2s, background .2s, transform .2s;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+        }
+
+        .social-btn.linkedin { color: #0A66C2; }
+        .social-btn.linkedin:hover { background: rgba(10,102,194,0.15); }
+
+        .social-btn.twitter { color: #1DA1F2; }
+        .social-btn.twitter:hover { background: rgba(29,161,242,0.15); }
+
+        .social-btn.facebook { color: #1877F2; }
+        .social-btn.facebook:hover { background: rgba(24,119,242,0.15); }
+
+        @media (max-width: 860px) {
+            .inquiry-wrapper { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="inquiry-page">
+
+        <div class="inquiry-header">
+            <h1>🛡️ InquireGuard</h1>
+            <p>Get in touch with AI-Solutions — we'd love to hear from you</p>
+        </div>
+
+        <div class="inquiry-wrapper">
+
+            <!-- LEFT: Inquiry Form -->
+            <div class="inquiry-form-card">
+                <h2>📋 Submit Your Inquiry</h2>
+
+                {% if success %}
+                <div class="alert alert-success">
+                    <span class="alert-icon">✅</span>
+                    <span>{{ success }}</span>
+                </div>
+                {% endif %}
+
+                {% if errors %}
+                <div class="alert alert-error">
+                    <span class="alert-icon">⚠️</span>
+                    <ul>
+                        {% for error in errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="POST" action="/inquiry">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name *</label>
+                            <input type="text" name="full_name" value="{{ full_name or '' }}" placeholder="John Smith" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address *</label>
+                            <input type="email" name="email" value="{{ email or '' }}" placeholder="john@company.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Phone Number *</label>
+                            <input type="text" name="phone" value="{{ phone or '' }}" placeholder="+44 191 000 0000" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Company Name *</label>
+                            <input type="text" name="company" value="{{ company or '' }}" placeholder="Your Company Ltd" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Country *</label>
+                            <input type="text" name="country" value="{{ country or '' }}" placeholder="United Kingdom" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Job Title *</label>
+                            <input type="text" name="job_title" value="{{ job_title or '' }}" placeholder="CEO / Manager" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Inquiry Type *</label>
+                        <select name="inquiry_type" required>
+                            <option value="">-- Select Inquiry Type --</option>
+                            <option value="General" {% if inquiry_type == 'General' %}selected{% endif %}>General Inquiry</option>
+                            <option value="Sales" {% if inquiry_type == 'Sales' %}selected{% endif %}>Sales</option>
+                            <option value="Support" {% if inquiry_type == 'Support' %}selected{% endif %}>Technical Support</option>
+                            <option value="Partnership" {% if inquiry_type == 'Partnership' %}selected{% endif %}>Partnership</option>
+                            <option value="Other" {% if inquiry_type == 'Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Job Details *</label>
+                        <textarea name="message" rows="6" placeholder="Tell us about your inquiry...">{{ message or '' }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn-primary">🚀 Submit Inquiry</button>
+                </form>
+            </div>
+
+            <!-- RIGHT: Contact Info -->
+            <div class="contact-info-card">
+                <h2>📬 Contact Information</h2>
+
+                <div class="contact-item">
+                    <div class="contact-icon">📍</div>
+                    <div class="contact-detail">
+                        <h4>Address</h4>
+                        <p>AI-Solutions Ltd, 10 High Street West, Sunderland, SR1 1PP, United Kingdom</p>
+                    </div>
+                </div>
+
+                <div class="divider-line"></div>
+
+                <div class="contact-item">
+                    <div class="contact-icon">📧</div>
+                    <div class="contact-detail">
+                        <h4>Email Us</h4>
+                        <p>contact@ai-solutions.com</p>
+                    </div>
+                </div>
+
+                <div class="divider-line"></div>
+
+                <div class="contact-item">
+                    <div class="contact-icon">📞</div>
+                    <div class="contact-detail">
+                        <h4>Call Us</h4>
+                        <p>+44 191 567 8900</p>
+                    </div>
+                </div>
+
+                <div class="divider-line"></div>
+
+                <div class="contact-item">
+                    <div class="contact-icon">🕐</div>
+                    <div class="contact-detail">
+                        <h4>Business Hours</h4>
+                        <p>Monday – Friday, 9:00 AM – 5:00 PM (GMT)</p>
+                    </div>
+                </div>
+
+                <div class="follow-us-section">
+                    <h4>Follow Us</h4>
+                    <div class="social-links">
+                        <a href="#" class="social-btn linkedin" title="LinkedIn">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                        <a href="#" class="social-btn twitter" title="Twitter">
+                            <i class="fab fa-x-twitter"></i>
+                        </a>
+                        <a href="#" class="social-btn facebook" title="Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="map-container">
+                    <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d37023.45!2d-1.4174!3d54.9061!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x487e66b0b9b9b9b9%3A0x1234567890abcdef!2sSunderland%2C%20UK!5e0!3m2!1sen!2snp!4v1234567890"
+                        allowfullscreen="" loading="lazy">
+                    </iframe>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

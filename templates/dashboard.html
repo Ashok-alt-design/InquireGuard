@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InquireGuard — Admin Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body { background: var(--bg); overflow-y: auto; }
+
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 64px;
+      background: rgba(7,11,20,0.90);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-brand {
+      font-size: 1.2rem; font-weight: 700;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 16px; }
+    .nav-user-info { font-size: .9rem; color: var(--muted); }
+    .nav-user-info strong { color: var(--text); }
+
+    .btn-logout {
+      background: rgba(245,101,101,0.10);
+      border: 1px solid rgba(245,101,101,0.25);
+      color: var(--danger); border-radius: 8px;
+      padding: 7px 16px; font-size: .85rem; font-weight: 600;
+      text-decoration: none; transition: background .2s;
+    }
+    .btn-logout:hover { background: rgba(245,101,101,0.20); }
+
+    .main { max-width: 1100px; margin: 0 auto; padding: 90px 24px 60px; }
+
+    /* ── Page Header ── */
+    .page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px; flex-wrap: wrap; gap: 16px;
+}
+
+    .page-title { font-size: 1.6rem; font-weight: 700; color: var(--text); }
+    .page-title span { color: var(--accent); }
+
+    /* ── Stats ── */
+    .stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px; margin-bottom: 16px;
+}
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 18px;
+      display: flex; align-items: center; gap: 16px;
+      transition: border-color .2s, transform .2s;
+    }
+    .stat-box:hover { border-color: rgba(59,158,221,0.3); transform: translateY(-2px); }
+
+    .stat-box-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; flex-shrink: 0;
+    }
+    .stat-box-icon.blue   { background: rgba(59,158,221,0.12); }
+    .stat-box-icon.red    { background: rgba(245,101,101,0.12); }
+    .stat-box-icon.yellow { background: rgba(236,201,75,0.12); }
+    .stat-box-icon.green  { background: rgba(72,187,120,0.12); }
+
+    .stat-box-info { display: flex; flex-direction: column; gap: 2px; }
+    .stat-box-value { font-size: 2rem; font-weight: 700; color: var(--text); line-height: 1; }
+    .stat-box-label { font-size: .70rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+
+    /* ── Table Card ── */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+    }
+
+    .table-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+      flex-wrap: wrap; gap: 12px;
+    }
+
+    .table-header h3 { font-size: 1rem; font-weight: 700; color: var(--text); }
+
+    .filter-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .filter-btn {
+      padding: 6px 14px; border-radius: 8px; font-size: .82rem;
+      font-weight: 600; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--muted);
+      cursor: pointer; transition: all .2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--accent); color: var(--accent);
+      background: rgba(59,158,221,0.08);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead tr { background: var(--surface2); }
+
+    th {
+      padding: 12px 16px; text-align: left;
+      font-size: .78rem; font-weight: 600;
+      color: var(--muted); text-transform: uppercase;
+      letter-spacing: .06em; white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 16px; font-size: .88rem;
+      color: var(--text); border-top: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:hover td { background: rgba(59,158,221,0.03); }
+
+    .badge {
+      display: inline-block; padding: 4px 10px;
+      border-radius: 99px; font-size: .75rem; font-weight: 600;
+    }
+    .badge-unread  { background: rgba(245,101,101,0.12); color: #FC8181; border: 1px solid rgba(245,101,101,0.25); }
+    .badge-read    { background: rgba(236,201,75,0.12);  color: #ECC94B; border: 1px solid rgba(236,201,75,0.25); }
+    .badge-resolved { background: rgba(72,187,120,0.12); color: #68D391; border: 1px solid rgba(72,187,120,0.25); }
+
+    .action-btns { display: flex; gap: 8px; align-items: center; }
+
+    .btn-view {
+      padding: 6px 12px; border-radius: 7px; font-size: .85rem;
+      font-weight: 600; background: rgba(59,158,221,0.10);
+      border: 1px solid rgba(59,158,221,0.25); color: var(--accent);
+      text-decoration: none; transition: background .2s;
+    }
+    .btn-view:hover { background: rgba(59,158,221,0.20); }
+
+    .btn-delete {
+      padding: 6px 12px; border-radius: 7px; font-size: .85rem;
+      font-weight: 600; background: rgba(245,101,101,0.10);
+      border: 1px solid rgba(245,101,101,0.25); color: var(--danger);
+      cursor: pointer; transition: background .2s;
+    }
+    .btn-delete:hover { background: rgba(245,101,101,0.20); }
+
+    .status-select {
+      padding: 5px 10px; border-radius: 7px; font-size: .8rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; outline: none;
+    }
+
+    .empty-state {
+      text-align: center; padding: 60px 24px; color: var(--muted);
+    }
+    .empty-state i { font-size: 2.5rem; margin-bottom: 16px; display: block; color: var(--border); }
+    .empty-state p { font-size: .95rem; }
+
+    @media (max-width: 600px) {
+      .navbar { padding: 0 16px; }
+      .main { padding: 80px 12px 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">🛡️ InquireGuard</div>
+    <div class="nav-right">
+      <div class="nav-user-info">Welcome, <strong>{{ username }}</strong></div>
+      <a href="/logout" class="btn-logout">Logout</a>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <div class="page-header">
+  <div>
+    <div class="page-title">Admin <span>Dashboard</span></div>
+    <div style="color:var(--muted);font-size:.88rem;margin-top:4px;">Manage all customer inquiries</div>
+  </div>
+  <div style="display:flex; gap:10px; margin-right: 24px; margin-left: auto;"></div>
+
+ {% if session.get('email') == 'rawal15ashok@gmail.com' %}
+<div style="display:flex; flex-wrap:wrap; gap:10px; margin-left:auto; justify-content:flex-end;">
+  <a href="/register" style="background:var(--accent);color:#fff;padding:10px 20px;border-radius:8px;font-size:.85rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">➕ Add New Admin</a>
+  <a href="/manage-admins" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:8px;font-size:.85rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">👥 Manage Admins</a>
+  <a href="/admin/feedback" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:8px;font-size:.85rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">⭐ Manage Feedback</a>
+  <a href="/admin/articles" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:8px;font-size:.85rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">📝 Manage Articles</a>
+  <a href="/admin/gallery" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:8px;font-size:.85rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">📸 Manage Gallery</a>
+  <a href="/admin/events" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:8px;font-size:.85rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">📅 Manage Events</a>
+</div>
+{% else %}
+<div style="display:flex; flex-wrap:wrap; gap:10px; margin-left:auto; justify-content:flex-end;">
+  <button onclick="showRestrictedPopup()" style="background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:10px 20px;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;opacity:.6;">🔒 Admin Tools</button>
+  <a href="/admin/feedback" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:8px;font-size:.85rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">⭐ Manage Feedback</a>
+  <a href="/admin/articles" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:8px;font-size:.85rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">📝 Manage Articles</a>
+  <a href="/admin/gallery" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:8px;font-size:.85rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">📸 Manage Gallery</a>
+  <a href="/admin/events" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:8px;font-size:.85rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">📅 Manage Events</a>
+</div>
+{% endif %}
+</div>
+
+<div id="restrictedModal" style="
+  display:none; position:fixed; inset:0; z-index:2000;
+  background:rgba(0,0,0,0.6); align-items:center; justify-content:center;">
+  <div style="
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:32px; max-width:380px; text-align:center;
+    box-shadow:0 16px 48px rgba(0,0,0,0.4);">
+    <div style="font-size:2rem; margin-bottom:12px;">🔒</div>
+    <div style="font-size:1.05rem; font-weight:700; color:var(--text); margin-bottom:8px;">Restricted Access</div>
+    <div style="font-size:.88rem; color:var(--muted); line-height:1.6; margin-bottom:20px;">
+      This feature is reserved for the primary system administrator. Please contact your account owner if you require admin management access.
+    </div>
+    <button onclick="document.getElementById('restrictedModal').style.display='none'" style="
+      background:var(--accent); color:#fff; border:none;
+      padding:10px 24px; border-radius:8px; font-size:.88rem;
+      font-weight:600; cursor:pointer;">
+      Understood
+    </button>
+  </div>
+</div>
+
+<script>
+  function showRestrictedPopup() {
+    document.getElementById('restrictedModal').style.display = 'flex';
+  }
+</script>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-box-icon blue">📋</div>
+        <div class="stat-box-info">
+          <div class="stat-box-label">Total Inquiries</div>
+          <div class="stat-box-value">{{ total }}</div>
+        </div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-icon red">🔴</div>
+        <div class="stat-box-info">
+          <div class="stat-box-label">Unread</div>
+          <div class="stat-box-value">{{ unread }}</div>
+        </div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-icon yellow">🟡</div>
+        <div class="stat-box-info">
+          <div class="stat-box-label">Read</div>
+          <div class="stat-box-value">{{ read }}</div>
+        </div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-icon green">✅</div>
+        <div class="stat-box-info">
+          <div class="stat-box-label">Resolved</div>
+          <div class="stat-box-value">{{ resolved }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-header">
+  <h3>📬 Customer Inquiries</h3>
+  <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+    <input type="text" id="searchInput" placeholder="🔍 Search by name, email, company..."
+      onkeyup="searchTable()"
+      style="padding:8px 14px; border-radius:8px; border:1px solid var(--border);
+             background:var(--surface2); color:var(--text); font-size:.85rem;
+             outline:none; width:260px;">
+    <div class="filter-btns">
+      <button class="filter-btn active" onclick="filterTable('all', this)">All</button>
+      <button class="filter-btn" onclick="filterTable('Unread', this)">Unread</button>
+      <button class="filter-btn" onclick="filterTable('Read', this)">Read</button>
+      <button class="filter-btn" onclick="filterTable('Resolved', this)">Resolved</button>
+    </div>
+  </div>
+</div>
+
+      <div class="table-wrap">
+        {% if inquiries %}
+        <table id="inquiryTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Company</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inq in inquiries %}
+            <tr data-status="{{ inq.status }}">
+              <td>{{ inq.id }}</td>
+              <td>{{ inq.full_name }}</td>
+              <td>{{ inq.email }}</td>
+              <td>{{ inq.company }}</td>
+              <td>{{ inq.inquiry_type }}</td>
+              <td>
+                <span class="badge badge-{{ inq.status | lower }}">
+                  {{ inq.status }}
+                </span>
+              </td>
+              <td>{{ inq.submitted_at.strftime('%d %b %Y') }}</td>
+              <td>
+                <div class="action-btns">
+                  <a href="/inquiry/view/{{ inq.id }}" class="btn-view">👁 View</a>
+                  <form method="POST" action="/inquiry/update-status/{{ inq.id }}" style="display:inline;">
+                    <select name="status" class="status-select" onchange="this.form.submit()">
+                      <option value="Unread"   {% if inq.status == 'Unread'   %}selected{% endif %}>Unread</option>
+                      <option value="Read"     {% if inq.status == 'Read'     %}selected{% endif %}>Read</option>
+                      <option value="Resolved" {% if inq.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                    </select>
+                  </form>
+                  <form method="POST" action="/inquiry/delete/{{ inq.id }}" style="display:inline;"
+                        onsubmit="return confirm('Delete this inquiry?')">
+                    <button type="submit" class="btn-delete" style="padding: 6px 18px; font-size: .9rem;">🗑 Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+          <i class="fas fa-inbox"></i>
+          <p>No inquiries submitted yet.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+  let currentFilter = 'all';
+
+  function filterTable(status, btn) {
+    currentFilter = status;
+    applyFilters();
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+
+  function searchTable() {
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const rows = document.querySelectorAll('#inquiryTable tbody tr');
+    rows.forEach(row => {
+      const name = row.cells[1].textContent.toLowerCase();
+      const email = row.cells[2].textContent.toLowerCase();
+      const company = row.cells[3].textContent.toLowerCase();
+      const status = row.dataset.status;
+
+      const matchesSearch = name.includes(search) || email.includes(search) || company.includes(search);
+      const matchesFilter = currentFilter === 'all' || status === currentFilter;
+
+      row.style.display = matchesSearch && matchesFilter ? '' : 'none';
+    });
+  }
+</script>
+
+</body>
+</html>

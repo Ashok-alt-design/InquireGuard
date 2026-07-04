@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI-Solutions — Events</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body { background: var(--bg); }
+    .page { max-width: 1100px; margin: 0 auto; padding: 60px 24px; }
+    .page-header { text-align: center; margin-bottom: 48px; }
+    .page-header h1 { font-size: 2rem; font-weight: 700;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .page-header p { color: var(--muted); margin-top: 8px; }
+    .section-title { font-size: 1.2rem; font-weight: 700; color: var(--text);
+      margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .event-card { background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; margin-bottom: 16px;
+      transition: border-color .2s, transform .2s; }
+    .event-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .event-card h3 { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .event-card p { font-size: .9rem; color: var(--muted); line-height: 1.6; margin-bottom: 12px; }
+    .event-meta { display: flex; gap: 20px; flex-wrap: wrap; }
+    .event-meta span { font-size: .82rem; color: var(--accent); font-weight: 600; }
+    .back-link { display: inline-block; margin-bottom: 32px; color: var(--muted);
+      text-decoration: none; font-size: .9rem; }
+    .back-link:hover { color: var(--accent); }
+    .empty { text-align: center; color: var(--muted); padding: 40px; }
+    .past-section { margin-top: 48px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <a href="/" class="back-link">← Back to Home</a>
+    <div class="page-header">
+      <h1>📅 Events</h1>
+      <p>Upcoming and past events from AI-Solutions</p>
+    </div>
+
+    <div class="section-title">🔜 Upcoming Events</div>
+    {% if upcoming %}
+      {% for event in upcoming %}
+      <div class="event-card">
+        <h3>{{ event.title }}</h3>
+        <p>{{ event.description }}</p>
+        <div class="event-meta">
+          <span>📅 {{ event.event_date.strftime('%d %B %Y') }}</span>
+          <span>📍 {{ event.location }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">No upcoming events at the moment.</div>
+    {% endif %}
+
+    <div class="past-section">
+      <div class="section-title">✅ Past Events</div>
+      {% if past %}
+        {% for event in past %}
+        <div class="event-card" style="opacity:.7;">
+          <h3>{{ event.title }}</h3>
+          <p>{{ event.description }}</p>
+          <div class="event-meta">
+            <span>📅 {{ event.event_date.strftime('%d %B %Y') }}</span>
+            <span>📍 {{ event.location }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty">No past events.</div>
+      {% endif %}
+    </div>
+
+  </div>
+</body>
+</html>

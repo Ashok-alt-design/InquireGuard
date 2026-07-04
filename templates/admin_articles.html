@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InquireGuard — Manage Articles</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body { background: var(--bg); overflow-y: auto; }
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 64px;
+      background: rgba(7,11,20,0.90);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-brand {
+      font-size: 1.2rem; font-weight: 700;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .main { max-width: 1000px; margin: 0 auto; padding: 90px 24px 60px; }
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px; flex-wrap: wrap; gap: 16px;
+    }
+    .page-title { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+    .page-title span { color: var(--accent); }
+    .btn-add {
+      background: var(--accent); color: #fff;
+      padding: 10px 20px; border-radius: 8px;
+      font-size: .85rem; font-weight: 600;
+      text-decoration: none;
+    }
+    .back-btn {
+      padding: 8px 16px; border-radius: 8px; font-size: .85rem;
+      font-weight: 600; background: var(--surface2);
+      border: 1px solid var(--border); color: var(--text);
+      text-decoration: none;
+    }
+    .table-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: var(--surface2); }
+    th { padding: 12px 16px; text-align: left; font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    td { padding: 14px 16px; font-size: .88rem; color: var(--text); border-top: 1px solid var(--border); }
+    .btn-delete { padding: 6px 14px; border-radius: 7px; font-size: .82rem; font-weight: 600; background: rgba(245,101,101,0.10); border: 1px solid rgba(245,101,101,0.25); color: var(--danger); cursor: pointer; }
+    .btn-view { padding: 6px 14px; border-radius: 7px; font-size: .82rem; font-weight: 600; background: rgba(59,158,221,0.10); border: 1px solid rgba(59,158,221,0.25); color: var(--accent); text-decoration: none; }
+    .empty { text-align: center; padding: 48px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">🛡️ InquireGuard</div>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div style="color:var(--muted);font-size:.9rem;">Welcome, <strong style="color:var(--text)">{{ username }}</strong></div>
+      <a href="/logout" style="background:rgba(245,101,101,0.10);border:1px solid rgba(245,101,101,0.25);color:#F56565;border-radius:8px;padding:7px 16px;font-size:.85rem;font-weight:600;text-decoration:none;">Logout</a>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Manage <span>Articles</span></div>
+        <div style="color:var(--muted);font-size:.88rem;margin-top:4px;">Create and manage company articles</div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <a href="/admin/articles/add" class="btn-add">✏️ Add New Article</a>
+        <a href="/dashboard" class="back-btn">← Dashboard</a>
+      </div>
+    </div>
+
+    <div class="table-card">
+      {% if articles %}
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for article in articles %}
+          <tr>
+            <td>{{ article.id }}</td>
+            <td>{{ article.title }}</td>
+            <td>{{ article.author }}</td>
+            <td>{{ article.created_at.strftime('%d %b %Y') }}</td>
+            <td>
+              <div style="display:flex;gap:8px;">
+                <a href="/articles/{{ article.id }}" class="btn-view">👁 View</a>
+                <form method="POST" action="/admin/articles/delete/{{ article.id }}" onsubmit="return confirm('Delete this article?')">
+                  <button type="submit" class="btn-delete">🗑 Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">No articles yet. Click "Add New Article" to create one.</div>
+      {% endif %}
+    </div>
+  </main>
+</body>
+</html>

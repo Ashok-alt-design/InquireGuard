@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Verify Device — InquireGuard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+
+  <div class="auth-container">
+    <div class="auth-card">
+
+      <div class="card-header">
+        <div class="logo-mark">📧</div>
+        <h1 class="card-title">Check Your Email</h1>
+        <p class="card-subtitle">Device verification required</p>
+      </div>
+
+      <div class="mfa-info-box">
+        <span class="mfa-step-badge">Factor 3 of 3</span>
+        <p>We detected a <strong>new device</strong>. A verification link has been sent to:</p>
+        <p class="email-highlight">{{ email }}</p>
+        <p>Click the link in the email to verify this device and complete login.</p>
+      </div>
+
+      <div class="device-steps">
+        <div class="totp-step">
+          <div class="step-num">1</div>
+          <div class="step-text">Open your email inbox</div>
+        </div>
+        <div class="totp-step">
+          <div class="step-num">2</div>
+          <div class="step-text">Find the email from <strong>InquireGuard</strong></div>
+        </div>
+        <div class="totp-step">
+          <div class="step-num">3</div>
+          <div class="step-text">Click <strong>"Verify This Device"</strong></div>
+        </div>
+      </div>
+
+      <div class="alert alert-info">
+        <span class="alert-icon">ℹ</span>
+        The link expires in <strong>15 minutes</strong>. Once verified, this device will be trusted for <strong>30 days</strong>.
+      </div>
+
+      <p class="switch-link"><a href="/logout">← Back to Login</a></p>
+    </div>
+  </div>
+</body>
+</html>

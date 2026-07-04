@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InquireGuard — Manage Admins</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body { background: var(--bg); overflow-y: auto; }
+
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 64px;
+      background: rgba(7,11,20,0.90);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-brand {
+      font-size: 1.2rem; font-weight: 700;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .main { max-width: 900px; margin: 0 auto; padding: 90px 24px 60px; }
+
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px; flex-wrap: wrap; gap: 16px;
+    }
+
+    .page-title { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+    .page-title span { color: var(--accent); }
+
+    .back-btn {
+      padding: 8px 16px; border-radius: 8px; font-size: .85rem;
+      font-weight: 600; background: var(--surface2);
+      border: 1px solid var(--border); color: var(--text);
+      text-decoration: none; transition: border-color .2s;
+    }
+    .back-btn:hover { border-color: var(--accent); }
+
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: var(--surface2); }
+    th {
+      padding: 12px 16px; text-align: left;
+      font-size: .78rem; font-weight: 600;
+      color: var(--muted); text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    td {
+      padding: 14px 16px; font-size: .88rem;
+      color: var(--text); border-top: 1px solid var(--border);
+    }
+
+    .badge-main {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 99px; font-size: .72rem; font-weight: 700;
+      background: rgba(59,158,221,0.12); color: var(--accent);
+      border: 1px solid rgba(59,158,221,0.25);
+    }
+
+    .badge-totp-on {
+      color: var(--success); font-size: .8rem;
+    }
+    .badge-totp-off {
+      color: var(--muted); font-size: .8rem;
+    }
+
+    .btn-delete {
+      padding: 6px 14px; border-radius: 7px; font-size: .82rem;
+      font-weight: 600; background: rgba(245,101,101,0.10);
+      border: 1px solid rgba(245,101,101,0.25); color: var(--danger);
+      cursor: pointer; transition: background .2s;
+    }
+    .btn-delete:hover { background: rgba(245,101,101,0.20); }
+
+    .no-permission {
+      font-size: .8rem; color: var(--muted); font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">🛡️ InquireGuard</div>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div style="color:var(--muted);font-size:.9rem;">Welcome, <strong style="color:var(--text)">{{ username }}</strong></div>
+      <a href="/logout" style="background:rgba(245,101,101,0.10);border:1px solid rgba(245,101,101,0.25);color:#F56565;border-radius:8px;padding:7px 16px;font-size:.85rem;font-weight:600;text-decoration:none;">Logout</a>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <div class="page-header">
+      <div>
+        <div class="page-title">Manage <span>Admins</span></div>
+        <div style="color:var(--muted);font-size:.88rem;margin-top:4px;">View and manage all admin accounts</div>
+      </div>
+      <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Joined</th>
+            <th>MFA Status</th>
+            <th>Role</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for admin in admins %}
+          <tr>
+            <td>{{ admin.id }}</td>
+            <td>{{ admin.username }}</td>
+            <td>{{ admin.email }}</td>
+            <td>{{ admin.created_at.strftime('%d %b %Y') }}</td>
+            <td>
+              {% if admin.totp_enabled %}
+              <span class="badge-totp-on">✓ Enabled</span>
+              {% else %}
+              <span class="badge-totp-off">✗ Disabled</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if admin.email == 'rawal15ashok@gmail.com' %}
+              <span class="badge-main">Main Admin</span>
+              {% else %}
+              <span style="color:var(--muted);font-size:.82rem;">Admin</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if is_main_admin and admin.email != 'rawal15ashok@gmail.com' %}
+              <form method="POST" action="/admin/delete/{{ admin.id }}"
+                    onsubmit="return confirm('Remove this admin account?')">
+                <button type="submit" class="btn-delete">🗑 Remove</button>
+              </form>
+              {% else %}
+              <span class="no-permission">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+</body>
+</html>

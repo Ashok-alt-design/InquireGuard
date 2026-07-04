@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI-Solutions — Photo Gallery</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body { background: var(--bg); }
+    .page { max-width: 1100px; margin: 0 auto; padding: 60px 24px; }
+    .page-header { text-align: center; margin-bottom: 48px; }
+    .page-header h1 { font-size: 2rem; font-weight: 700;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .page-header p { color: var(--muted); margin-top: 8px; }
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .gallery-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      transition: transform .2s, border-color .2s;
+    }
+    .gallery-item:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .gallery-item img { width: 100%; height: 200px; object-fit: cover; display: block; }
+    .gallery-item-info { padding: 14px 16px; }
+    .gallery-item-info h3 { font-size: .95rem; font-weight: 600; color: var(--text); }
+    .gallery-item-info p { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+    .back-link { display: inline-block; margin-bottom: 32px; color: var(--muted);
+      text-decoration: none; font-size: .9rem; }
+    .back-link:hover { color: var(--accent); }
+    .empty { text-align: center; color: var(--muted); padding: 60px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <a href="/" class="back-link">← Back to Home</a>
+    <div class="page-header">
+      <h1>📸 Photo Gallery</h1>
+      <p>Highlights from our promotional events and activities</p>
+    </div>
+    {% if photos %}
+    <div class="gallery-grid">
+      {% for photo in photos %}
+      <div class="gallery-item">
+        <img src="/gallery/image/{{ photo.id }}" alt="{{ photo.title }}">
+        <div class="gallery-item-info">
+          <h3>{{ photo.title }}</h3>
+          <p>{{ photo.created_at.strftime('%d %B %Y') }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">No photos uploaded yet.</div>
+    {% endif %}
+  </div>
+</body>
+</html>

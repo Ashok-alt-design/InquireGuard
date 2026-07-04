@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InquireGuard — Manage Events</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body { background: var(--bg); }
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 64px;
+      background: rgba(7,11,20,0.90); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-brand { font-size: 1.2rem; font-weight: 700;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .main { max-width: 1100px; margin: 0 auto; padding: 90px 24px 60px; }
+    .page-header { display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 32px; }
+    .page-title { font-size: 1.6rem; font-weight: 700; color: var(--text); }
+    .event-card { background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; margin-bottom: 16px; }
+    .event-card h3 { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .event-card p { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+    .event-meta { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 16px; }
+    .event-meta span { font-size: .82rem; color: var(--accent); font-weight: 600; }
+    .btn-delete { padding: 6px 12px; border-radius: 7px; font-size: .82rem;
+      font-weight: 600; background: rgba(245,101,101,0.10);
+      border: 1px solid rgba(245,101,101,0.25); color: var(--danger); cursor: pointer; }
+    .btn-add { background: var(--accent); color: #fff; padding: 10px 20px;
+      border-radius: 8px; font-size: .85rem; font-weight: 600;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .back-btn { color: var(--muted); text-decoration: none; font-size: .9rem; }
+    .back-btn:hover { color: var(--accent); }
+    .empty { text-align: center; color: var(--muted); padding: 60px; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">🛡️ InquireGuard</div>
+    <a href="/logout" style="background:rgba(245,101,101,0.10);border:1px solid rgba(245,101,101,0.25);
+      color:#F56565;border-radius:8px;padding:7px 16px;font-size:.85rem;font-weight:600;text-decoration:none;">Logout</a>
+  </nav>
+  <main class="main">
+    <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
+    <div class="page-header" style="margin-top:16px;">
+      <div class="page-title">📅 Manage Events</div>
+      <a href="/admin/events/add" class="btn-add">➕ Add Event</a>
+    </div>
+    {% if events %}
+      {% for event in events %}
+      <div class="event-card">
+        <h3>{{ event.title }}</h3>
+        <p>{{ event.description }}</p>
+        <div class="event-meta">
+          <span>📅 {{ event.event_date.strftime('%d %B %Y') }}</span>
+          <span>📍 {{ event.location }}</span>
+        </div>
+        <form method="POST" action="/admin/events/delete/{{ event.id }}"
+              onsubmit="return confirm('Delete this event?')">
+          <button type="submit" class="btn-delete">🗑 Delete</button>
+        </form>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">No events yet. Add your first one!</div>
+    {% endif %}
+  </main>
+</body>
+</html>

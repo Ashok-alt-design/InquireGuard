@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InquireGuard — Manage Feedback</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body { background: var(--bg); overflow-y: auto; }
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 64px;
+      background: rgba(7,11,20,0.90);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-brand {
+      font-size: 1.2rem; font-weight: 700;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .main { max-width: 1000px; margin: 0 auto; padding: 90px 24px 60px; }
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .page-title { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+    .page-title span { color: var(--accent); }
+    .back-btn {
+      padding: 8px 16px; border-radius: 8px; font-size: .85rem;
+      font-weight: 600; background: var(--surface2);
+      border: 1px solid var(--border); color: var(--text);
+      text-decoration: none; transition: border-color .2s;
+    }
+    .back-btn:hover { border-color: var(--accent); }
+    .table-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: var(--surface2); }
+    th {
+      padding: 12px 16px; text-align: left;
+      font-size: .78rem; font-weight: 600;
+      color: var(--muted); text-transform: uppercase; letter-spacing: .06em;
+    }
+    td { padding: 14px 16px; font-size: .88rem; color: var(--text); border-top: 1px solid var(--border); }
+    .badge-pending  { background: rgba(236,201,75,0.12);  color: #ECC94B; border: 1px solid rgba(236,201,75,0.25);  padding: 3px 10px; border-radius: 99px; font-size: .75rem; font-weight: 600; }
+    .badge-approved { background: rgba(72,187,120,0.12);  color: #68D391; border: 1px solid rgba(72,187,120,0.25);  padding: 3px 10px; border-radius: 99px; font-size: .75rem; font-weight: 600; }
+    .badge-rejected { background: rgba(245,101,101,0.12); color: #FC8181; border: 1px solid rgba(245,101,101,0.25); padding: 3px 10px; border-radius: 99px; font-size: .75rem; font-weight: 600; }
+    .stars { color: #ECC94B; }
+    .action-btns { display: flex; gap: 6px; }
+    .btn-approve { padding: 5px 12px; border-radius: 6px; font-size: .8rem; font-weight: 600; background: rgba(72,187,120,0.10); border: 1px solid rgba(72,187,120,0.25); color: #68D391; cursor: pointer; }
+    .btn-reject  { padding: 5px 12px; border-radius: 6px; font-size: .8rem; font-weight: 600; background: rgba(236,201,75,0.10);  border: 1px solid rgba(236,201,75,0.25);  color: #ECC94B; cursor: pointer; }
+    .btn-delete  { padding: 5px 12px; border-radius: 6px; font-size: .8rem; font-weight: 600; background: rgba(245,101,101,0.10); border: 1px solid rgba(245,101,101,0.25); color: var(--danger); cursor: pointer; }
+    .empty-state { text-align: center; padding: 48px; color: var(--muted); font-size: .95rem; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">🛡️ InquireGuard</div>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div style="color:var(--muted);font-size:.9rem;">Welcome, <strong style="color:var(--text)">{{ username }}</strong></div>
+      <a href="/logout" style="background:rgba(245,101,101,0.10);border:1px solid rgba(245,101,101,0.25);color:#F56565;border-radius:8px;padding:7px 16px;font-size:.85rem;font-weight:600;text-decoration:none;">Logout</a>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Manage <span>Feedback</span></div>
+        <div style="color:var(--muted);font-size:.88rem;margin-top:4px;">Review and approve customer feedback</div>
+      </div>
+      <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
+    </div>
+
+    <div class="table-card">
+      {% if feedbacks %}
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Company</th>
+            <th>Rating</th>
+            <th>Message</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for fb in feedbacks %}
+          <tr>
+            <td>{{ fb.id }}</td>
+            <td>{{ fb.full_name }}</td>
+            <td>{{ fb.company }}</td>
+            <td class="stars">{% for i in range(fb.rating) %}⭐{% endfor %}</td>
+            <td style="max-width:200px;">{{ fb.message[:80] }}{% if fb.message|length > 80 %}...{% endif %}</td>
+            <td>
+              <span class="badge-{{ fb.status | lower }}">{{ fb.status }}</span>
+            </td>
+            <td>{{ fb.submitted_at.strftime('%d %b %Y') }}</td>
+            <td>
+              <div class="action-btns">
+                {% if fb.status != 'Approved' %}
+                <form method="POST" action="/admin/feedback/update/{{ fb.id }}">
+                  <input type="hidden" name="status" value="Approved">
+                  <button type="submit" class="btn-approve">✓ Approve</button>
+                </form>
+                {% endif %}
+                {% if fb.status != 'Rejected' %}
+                <form method="POST" action="/admin/feedback/update/{{ fb.id }}">
+                  <input type="hidden" name="status" value="Rejected">
+                  <button type="submit" class="btn-reject">✗ Reject</button>
+                </form>
+                {% endif %}
+                <form method="POST" action="/admin/feedback/delete/{{ fb.id }}" onsubmit="return confirm('Delete this feedback?')">
+                  <button type="submit" class="btn-delete">🗑</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">No feedback submitted yet.</div>
+      {% endif %}
+    </div>
+  </main>
+</body>
+</html>

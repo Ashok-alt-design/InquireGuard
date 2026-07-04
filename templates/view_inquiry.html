@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InquireGuard — View Inquiry</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body { background: var(--bg); overflow-y: auto; }
+
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 64px;
+      background: rgba(7,11,20,0.90);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-brand {
+      font-size: 1.2rem; font-weight: 700;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .main { max-width: 1000px; margin: 0 auto; padding: 90px 24px 40px; }
+
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--muted); text-decoration: none; font-size: .9rem;
+      margin-bottom: 24px; transition: color .2s;
+    }
+    .back-btn:hover { color: var(--accent); }
+
+    .inquiry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 36px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+
+    .inquiry-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px; padding-bottom: 20px;
+      border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px;
+    }
+
+    .inquiry-card-header h2 { font-size: 1.3rem; font-weight: 700; color: var(--text); }
+
+    .badge {
+      display: inline-block; padding: 5px 14px;
+      border-radius: 99px; font-size: .82rem; font-weight: 600;
+    }
+    .badge-unread   { background: rgba(245,101,101,0.12); color: #FC8181; border: 1px solid rgba(245,101,101,0.25); }
+    .badge-read     { background: rgba(236,201,75,0.12);  color: #ECC94B; border: 1px solid rgba(236,201,75,0.25); }
+    .badge-resolved { background: rgba(72,187,120,0.12);  color: #68D391; border: 1px solid rgba(72,187,120,0.25); }
+
+    .detail-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .detail-item label {
+      display: block; font-size: .85rem; font-weight: 600;
+      color: var(--muted); text-transform: uppercase;
+      letter-spacing: .06em; margin-bottom: 6px;
+    }
+
+    .detail-item p {
+      font-size: 1rem; color: var(--text);
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 16px;
+    }
+
+    .message-box label {
+      display: block; font-size: .78rem; font-weight: 600;
+      color: var(--muted); text-transform: uppercase;
+      letter-spacing: .06em; margin-bottom: 6px;
+    }
+
+    .message-box p {
+      font-size: 1rem; color: var(--text); line-height: 1.7;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 18px;
+    }
+
+    .action-row {
+      display: flex; gap: 12px; margin-top: 28px;
+      padding-top: 20px; border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .btn-back {
+      padding: 10px 20px; border-radius: 8px; font-size: .9rem;
+      font-weight: 600; background: var(--surface2);
+      border: 1px solid var(--border); color: var(--text);
+      text-decoration: none; transition: border-color .2s;
+    }
+    .btn-back:hover { border-color: var(--accent); }
+
+    .status-form { display: flex; gap: 10px; align-items: center; }
+
+    .status-select {
+      padding: 10px 14px; border-radius: 8px; font-size: .9rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; outline: none;
+    }
+
+    .btn-update {
+      padding: 10px 20px; border-radius: 8px; font-size: .9rem;
+      font-weight: 600; background: var(--accent);
+      border: none; color: #fff; cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-update:hover { background: #2d8ec4; }
+
+    @media (max-width: 600px) {
+      .detail-grid { grid-template-columns: 1fr; }
+      .navbar { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">🛡️ InquireGuard</div>
+    <a href="/logout" class="btn-logout" style="background:rgba(245,101,101,0.10);border:1px solid rgba(245,101,101,0.25);color:#F56565;border-radius:8px;padding:7px 16px;font-size:.85rem;font-weight:600;text-decoration:none;">Logout</a>
+  </nav>
+
+  <main class="main">
+
+    <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
+
+    <div class="inquiry-card">
+      <div class="inquiry-card-header">
+        <h2>📋 Inquiry #{{ inquiry.id }}</h2>
+        <span class="badge badge-{{ inquiry.status | lower }}">{{ inquiry.status }}</span>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-item">
+          <label>Full Name</label>
+          <p>{{ inquiry.full_name }}</p>
+        </div>
+        <div class="detail-item">
+          <label>Email Address</label>
+          <p>{{ inquiry.email }}</p>
+        </div>
+        <div class="detail-item">
+          <label>Phone Number</label>
+          <p>{{ inquiry.phone }}</p>
+        </div>
+        <div class="detail-item">
+          <label>Company</label>
+          <p>{{ inquiry.company }}</p>
+        </div>
+        <div class="detail-item">
+          <label>Country</label>
+          <p>{{ inquiry.country }}</p>
+        </div>
+        <div class="detail-item">
+          <label>Job Title</label>
+          <p>{{ inquiry.job_title }}</p>
+        </div>
+        <div class="detail-item">
+          <label>Inquiry Type</label>
+          <p>{{ inquiry.inquiry_type }}</p>
+        </div>
+        <div class="detail-item">
+          <label>Submitted At</label>
+          <p>{{ inquiry.submitted_at.strftime('%d %B %Y, %I:%M %p') }}</p>
+        </div>
+      </div>
+
+      <div class="message-box">
+  <label>Job Details *</label>
+  <p>{{ inquiry.message }}</p>
+</div>
+
+<!-- AI Analysis Section -->
+<div style="margin-top: 24px; padding: 20px; background: rgba(59,158,221,0.06); border: 1px solid rgba(59,158,221,0.2); border-radius: 12px;">
+  <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+    <span style="font-size:1.3rem;">🤖</span>
+    <span style="font-size:.85rem; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.06em;">AI Analysis</span>
+  </div>
+
+  <div style="margin-bottom:14px;">
+    <div style="font-size:.78rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px;">AI Category</div>
+    <div style="display:inline-block; padding:5px 14px; background:rgba(59,158,221,0.12); border:1px solid rgba(59,158,221,0.25); border-radius:99px; color:var(--accent); font-size:.85rem; font-weight:600;">
+      {{ category }}
+    </div>
+  </div>
+
+  <div>
+    <div style="font-size:.78rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px;">Suggested Response</div>
+    <p style="font-size:.92rem; color:var(--text); line-height:1.7; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:12px 16px;">
+      {{ suggested_response }}
+    </p>
+  </div>
+</div>
+
+      <div class="action-row">
+        <a href="/dashboard" class="btn-back">← Back</a>
+        <form method="POST" action="/inquiry/update-status/{{ inquiry.id }}" class="status-form">
+          <select name="status" class="status-select">
+            <option value="Unread"   {% if inquiry.status == 'Unread'   %}selected{% endif %}>Unread</option>
+            <option value="Read"     {% if inquiry.status == 'Read'     %}selected{% endif %}>Read</option>
+            <option value="Resolved" {% if inquiry.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+          </select>
+          <button type="submit" class="btn-update">Update Status</button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+</body>
+</html>

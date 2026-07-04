@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InquireGuard — AI-Based Secure Customer Inquiry Management</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .landing-body { overflow-y: auto; }
+
+    /* ── Navbar ── */
+    .landing-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px; height: 64px;
+      background: rgba(7,11,20,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .landing-nav .brand {
+      font-size: 1.2rem; font-weight: 700;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: .9rem; font-weight: 500; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links .btn-nav {
+      background: var(--accent); color: #fff;
+      padding: 8px 20px; border-radius: 8px; font-weight: 600;
+      transition: background .2s;
+    }
+    .nav-links .btn-nav:hover { background: #2d8ec4; color: #fff; }
+
+    /* ── Hero ── */
+    .hero-section {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 100px 24px 60px; text-align: center;
+    }
+
+    .hero-content { max-width: 750px; }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(59,158,221,0.12);
+      border: 1px solid rgba(59,158,221,0.25);
+      color: var(--accent);
+      font-size: .82rem; font-weight: 600;
+      padding: 6px 16px; border-radius: 99px;
+      margin-bottom: 24px; letter-spacing: .04em;
+    }
+
+    .hero-title {
+      font-size: 3rem; font-weight: 800;
+      line-height: 1.15; letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 20px;
+    }
+
+    .hero-subtitle {
+      color: var(--muted); font-size: 1.05rem;
+      line-height: 1.8; margin-bottom: 40px;
+    }
+
+    .hero-buttons {
+      display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+    }
+
+    .btn-hero-primary {
+      background: var(--accent); color: #fff;
+      padding: 14px 32px; border-radius: var(--radius);
+      font-size: 1rem; font-weight: 600; text-decoration: none;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 4px 20px rgba(59,158,221,0.3);
+    }
+    .btn-hero-primary:hover {
+      background: #2d8ec4; transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(59,158,221,0.4);
+    }
+
+    .btn-hero-secondary {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); padding: 14px 32px;
+      border-radius: var(--radius); font-size: 1rem; font-weight: 600;
+      text-decoration: none; transition: border-color .2s, transform .15s;
+    }
+    .btn-hero-secondary:hover {
+      border-color: var(--accent); transform: translateY(-2px);
+    }
+
+    .hero-stats {
+      display: flex; justify-content: center; gap: 48px;
+      margin-top: 60px; flex-wrap: wrap;
+    }
+
+    .hero-stat { text-align: center; }
+    .hero-stat-value {
+      font-size: 2rem; font-weight: 800; color: var(--accent); display: block;
+    }
+    .hero-stat-label { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+
+    /* ── Section Common ── */
+    .section {
+      position: relative; z-index: 1;
+      max-width: 1100px; margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    .section-title {
+      text-align: center; font-size: 1.8rem; font-weight: 700;
+      background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 12px;
+    }
+
+    .section-subtitle {
+      text-align: center; color: var(--muted);
+      font-size: .95rem; margin-bottom: 48px;
+    }
+
+    /* ── About Section ── */
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 40px; align-items: center;
+    }
+
+    .about-text h3 {
+      font-size: 1.4rem; font-weight: 700;
+      color: var(--text); margin-bottom: 16px;
+    }
+
+    .about-text p {
+      color: var(--muted); line-height: 1.8;
+      font-size: .95rem; margin-bottom: 16px;
+    }
+
+    .about-text p span { color: var(--accent); font-weight: 600; }
+
+    .about-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+
+    .about-stat-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; text-align: center;
+      transition: border-color .2s, transform .2s;
+    }
+    .about-stat-box:hover {
+      border-color: rgba(59,158,221,0.3); transform: translateY(-2px);
+    }
+
+    .about-stat-value {
+      font-size: 1.8rem; font-weight: 800; color: var(--accent); display: block;
+    }
+    .about-stat-label { color: var(--muted); font-size: .82rem; margin-top: 4px; }
+
+    /* ── Services Section ── */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .service-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .service-card:hover {
+      border-color: rgba(59,158,221,0.3); transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(59,158,221,0.10);
+    }
+
+    .service-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: rgba(59,158,221,0.12);
+      border: 1px solid rgba(59,158,221,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 18px;
+    }
+
+    .service-name {
+      font-size: 1rem; font-weight: 700;
+      color: var(--text); margin-bottom: 10px;
+    }
+
+    .service-desc {
+      font-size: .875rem; color: var(--muted); line-height: 1.7;
+    }
+
+    /* ── Features Section ── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .feature-card:hover {
+      border-color: rgba(59,158,221,0.3); transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(59,158,221,0.10);
+    }
+
+    .feature-icon-wrap {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: rgba(59,158,221,0.12);
+      border: 1px solid rgba(59,158,221,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 18px;
+    }
+
+    .feature-name { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    .feature-desc { font-size: .875rem; color: var(--muted); line-height: 1.7; }
+
+    /* ── CTA ── */
+    .cta-section {
+      position: relative; z-index: 1;
+      max-width: 700px; margin: 0 auto;
+      padding: 40px 24px 80px; text-align: center;
+    }
+
+    .cta-card {
+      background: var(--surface);
+      border: 1px solid rgba(59,158,221,0.2);
+      border-radius: 24px; padding: 52px 40px;
+      box-shadow: 0 0 60px rgba(59,158,221,0.08);
+    }
+
+    .cta-card h2 {
+      font-size: 1.8rem; font-weight: 700;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 14px;
+    }
+
+    .cta-card p { color: var(--muted); margin-bottom: 28px; line-height: 1.7; }
+
+    /* ── Footer ── */
+    .landing-footer {
+      position: relative; z-index: 1;
+      text-align: center; padding: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted); font-size: .82rem;
+    }
+    .landing-footer span { color: var(--accent); }
+
+    @media (max-width: 768px) {
+      .about-grid { grid-template-columns: 1fr; }
+      .hero-title { font-size: 2rem; }
+      .landing-nav { padding: 0 20px; }
+      .hero-buttons { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body class="landing-body">
+
+  <!-- Navbar -->
+  <nav class="landing-nav">
+    <div class="brand">🛡️ InquireGuard</div>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#solutions">Solutions</a>
+      <a href="#services">Services</a>
+      <a href="/gallery">Gallery</a>
+      <a href="/events">Events</a>
+      <a href="#features">Features</a>
+      <a href="#feedback">Feedback</a>
+      <a href="/articles">Articles</a>
+      <a href="/inquiry">Contact</a>
+      <a href="/login" class="btn-nav">Admin Login</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <div class="hero-badge">🤖 AI-Powered Secure Inquiry Management</div>
+      <h1 class="hero-title">Manage Customer Inquiries with Maximum Security</h1>
+      <p class="hero-subtitle">
+        InquireGuard is AI-Solutions' secure platform that allows customers to submit
+        inquiries while protecting admin access through a robust three-layer
+        Multi-Factor Authentication system powered by AI.
+      </p>
+      <div class="hero-buttons">
+        <a href="/inquiry" class="btn-hero-primary">📋 Submit an Inquiry</a>
+        <a href="/login" class="btn-hero-secondary">🔒 Admin Login</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-value">MFA</span>
+          <div class="hero-stat-label">Multi-Layer Security</div>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-value">AI</span>
+          <div class="hero-stat-label">Powered Categorisation</div>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-value">100%</span>
+          <div class="hero-stat-label">Secure Admin Access</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section" id="about">
+    <h2 class="section-title">About AI-Solutions</h2>
+    <p class="section-subtitle">A forward-thinking AI startup based in Sunderland, United Kingdom</p>
+    <div class="about-grid">
+      <div class="about-text">
+        <h3>Who We Are</h3>
+        <p>
+          <span>AI-Solutions</span> is a Sunderland-based technology company specialising
+          in delivering cutting-edge AI-powered software solutions to businesses across
+          multiple industries. We help organisations accelerate their digital transformation
+          through intelligent automation and innovation.
+        </p>
+        <p>
+          Our mission is to make AI accessible and practical for businesses of all sizes —
+          from startups to enterprise-level organisations. We combine deep technical expertise
+          with a client-first approach to deliver solutions that genuinely make a difference.
+        </p>
+        <p>
+          InquireGuard is our secure customer inquiry management platform — built to handle
+          customer communications professionally, securely, and efficiently.
+        </p>
+      </div>
+      <div class="about-stats">
+        <div class="about-stat-box">
+          <span class="about-stat-value">500+</span>
+          <div class="about-stat-label">Clients Served</div>
+        </div>
+        <div class="about-stat-box">
+          <span class="about-stat-value">10+</span>
+          <div class="about-stat-label">Years Experience</div>
+        </div>
+        <div class="about-stat-box">
+          <span class="about-stat-value">99%</span>
+          <div class="about-stat-label">Client Satisfaction</div>
+        </div>
+        <div class="about-stat-box">
+          <span class="about-stat-value">24/7</span>
+          <div class="about-stat-label">Support Available</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Past Solutions -->
+<section class="section" id="solutions">
+  <h2 class="section-title">Past Solutions</h2>
+  <p class="section-subtitle">Highlights of AI-powered solutions we have delivered to industries</p>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">🏭</div>
+      <div class="service-name">Manufacturing Automation — TechCorp UK</div>
+      <p class="service-desc">Developed an AI-powered process automation system for a UK-based manufacturing company, reducing manual workload by 40% and improving production efficiency significantly.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🏥</div>
+      <div class="service-name">Healthcare Data Management — MediSoft Ltd</div>
+      <p class="service-desc">Built a secure patient data management system with AI-assisted diagnostics support for a healthcare provider, improving data accuracy and reducing administrative overhead.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🏦</div>
+      <div class="service-name">Financial Analytics — NorthBank Group</div>
+      <p class="service-desc">Delivered a real-time financial analytics dashboard with AI-driven insights and fraud detection capabilities for a regional banking group in the North of England.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🛒</div>
+      <div class="service-name">Retail Intelligence — ShopSmart PLC</div>
+      <p class="service-desc">Created an AI-powered customer behaviour analysis tool for a retail chain, enabling personalised marketing campaigns and increasing customer retention by 25%.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🚚</div>
+      <div class="service-name">Logistics Optimisation — FastTrack Logistics</div>
+      <p class="service-desc">Implemented an AI-based route optimisation and delivery tracking system for a logistics company, reducing delivery times and fuel costs across their fleet.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🎓</div>
+      <div class="service-name">Education Platform — LearnSmart Academy</div>
+      <p class="service-desc">Developed an intelligent e-learning platform with AI-powered personalised learning paths and progress tracking for an online education provider.</p>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+  <!-- Services -->
+  <section class="section" id="services">
+    <h2 class="section-title">Our Services</h2>
+    <p class="section-subtitle">Innovative AI-powered solutions tailored to your business needs</p>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon">🤖</div>
+        <div class="service-name">AI Virtual Assistants</div>
+        <p class="service-desc">Intelligent virtual assistants powered by advanced AI to automate customer interactions, reduce response times, and improve overall user experience.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🔒</div>
+        <div class="service-name">Secure Authentication Systems</div>
+        <p class="service-desc">Enterprise-grade multi-factor authentication solutions including TOTP, device verification, and biometric integration to protect your business systems.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">📊</div>
+        <div class="service-name">Business Intelligence & Analytics</div>
+        <p class="service-desc">Data-driven insights and real-time analytics dashboards that help businesses make informed decisions and identify growth opportunities.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">⚙️</div>
+        <div class="service-name">Process Automation</div>
+        <p class="service-desc">AI-powered workflow automation solutions that streamline repetitive business processes, reduce costs, and increase operational efficiency.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">☁️</div>
+        <div class="service-name">Cloud Integration</div>
+        <p class="service-desc">Seamless integration of AI tools with existing cloud infrastructure, enabling businesses to scale intelligently without disrupting operations.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🛡️</div>
+        <div class="service-name">Cybersecurity Solutions</div>
+        <p class="service-desc">Comprehensive cybersecurity services including threat detection, vulnerability assessment, and AI-driven security monitoring to protect your assets.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <h2 class="section-title">Why InquireGuard?</h2>
+    <p class="section-subtitle">Built for AI-Solutions to securely manage customer inquiries with enterprise-grade security</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon-wrap">🔐</div>
+        <div class="feature-name">Multi-Layer MFA</div>
+        <p class="feature-desc">Admin access is protected through multiple verification layers including password with reCAPTCHA, TOTP via Google Authenticator, and email-based device verification for maximum security.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap">📋</div>
+        <div class="feature-name">Customer Inquiry Form</div>
+        <p class="feature-desc">Customers can submit inquiries without registration through a clean, professional public-facing form. No login required.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap">🤖</div>
+        <div class="feature-name">AI-Assisted Management</div>
+        <p class="feature-desc">Powered by Gemini AI, InquireGuard automatically categorises incoming inquiries and suggests responses to help admins work efficiently.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap">🛡️</div>
+        <div class="feature-name">Strong Password Policy</div>
+        <p class="feature-desc">Real-time password strength checking, bcrypt hashing, account lockout after failed attempts, and password history tracking.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap">📊</div>
+        <div class="feature-name">Admin Dashboard</div>
+        <p class="feature-desc">A secure admin panel to view, manage, and update the status of all customer inquiries with filtering and status management.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap">📧</div>
+        <div class="feature-name">Email Notifications</div>
+        <p class="feature-desc">Admin receives instant email alerts when a new customer inquiry is submitted, ensuring no inquiry is ever missed.</p>
+      </div>
+    </div>
+  </section>
+<section class="section" id="gallery">
+  <h2 class="section-title">📸 Photo Gallery</h2>
+  <p class="section-subtitle">Highlights from our promotional events and activities</p>
+  <div class="services-grid">
+    {% for photo in gallery_photos %}
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:transform .2s,border-color .2s;">
+      <img src="/gallery/image/{{ photo.id }}" alt="{{ photo.title }}" style="width:100%;height:200px;object-fit:cover;display:block;">
+      <div style="padding:14px 16px;">
+        <h3 style="font-size:.95rem;font-weight:600;color:var(--text);">{{ photo.title }}</h3>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:4px;">{{ photo.created_at.strftime('%d %B %Y') }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div style="text-align:center;margin-top:32px;">
+    <a href="/gallery" style="background:var(--accent);color:#fff;padding:12px 28px;border-radius:8px;font-size:.9rem;font-weight:600;text-decoration:none;">View Full Gallery</a>
+  </div>
+</section>
+
+<section class="section" id="events">
+  <h2 class="section-title">📅 Upcoming Events</h2>
+  <p class="section-subtitle">Join us at our upcoming events and activities</p>
+  {% if upcoming_events %}
+    {% for event in upcoming_events %}
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;
+      padding:24px;margin-bottom:16px;transition:border-color .2s,transform .2s;">
+      <h3 style="font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:8px;">{{ event.title }}</h3>
+      <p style="font-size:.9rem;color:var(--muted);line-height:1.6;margin-bottom:12px;">{{ event.description }}</p>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;">
+        <span style="font-size:.82rem;color:var(--accent);font-weight:600;">📅 {{ event.event_date.strftime('%d %B %Y') }}</span>
+        <span style="font-size:.82rem;color:var(--accent);font-weight:600;">📍 {{ event.location }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p style="text-align:center;color:var(--muted);">No upcoming events at the moment.</p>
+  {% endif %}
+  <div style="text-align:center;margin-top:24px;">
+    <a href="/events" style="background:var(--accent);color:#fff;padding:12px 28px;
+      border-radius:8px;font-size:.9rem;font-weight:600;text-decoration:none;">View All Events</a>
+  </div>
+</section>
+
+  <!-- Feedback -->
+<div class="divider"></div>
+<section class="section" id="feedback">
+  <h2 class="section-title">Customer Feedback</h2>
+  <p class="section-subtitle">What our clients say about AI-Solutions</p>
+
+  <!-- Display approved feedback -->
+ {% if feedbacks %}
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:40px;">
+  {% for fb in feedbacks %}
+  <div class="service-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <div style="font-size:1rem;font-weight:700;color:var(--text);">{{ fb.full_name }}</div>
+      <div style="color:#ECC94B;font-size:.9rem;letter-spacing:2px;">
+        {% for i in range(fb.rating) %}⭐{% endfor %}
+      </div>
+    </div>
+    <div style="font-size:.78rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">{{ fb.company }}</div>
+    <div style="height:1px;background:var(--border);margin-bottom:10px;"></div>
+    <p style="font-size:.88rem;color:var(--muted);line-height:1.7;font-style:italic;">"{{ fb.message }}"</p>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+  <!-- Feedback Form -->
+  <div style="max-width:600px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;">
+    <h3 style="font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:20px;">Share Your Experience</h3>
+    <form method="POST" action="/feedback">
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" name="full_name" placeholder="John Smith" required>
+        </div>
+        <div class="form-group">
+          <label>Company *</label>
+          <input type="text" name="company" placeholder="Your Company" required>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:16px;">
+        <label>Rating *</label>
+        <select name="rating" required style="width:100%;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.95rem;">
+          <option value="">-- Select Rating --</option>
+          <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+          <option value="4">⭐⭐⭐⭐ Very Good</option>
+          <option value="3">⭐⭐⭐ Good</option>
+          <option value="2">⭐⭐ Fair</option>
+          <option value="1">⭐ Poor</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-top:16px;">
+        <label>Your Feedback *</label>
+        <textarea name="message" rows="4" placeholder="Share your experience with AI-Solutions..." style="width:100%;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.95rem;resize:vertical;"></textarea>
+      </div>
+      <button type="submit" class="btn-primary" style="margin-top:16px;">Submit Feedback</button>
+    </form>
+  </div>
+</section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="cta-card">
+      <h2>Ready to Get in Touch?</h2>
+      <p>Submit your inquiry to AI-Solutions today and our team will get back to you as soon as possible.</p>
+      <a href="/inquiry" class="btn-hero-primary">📋 Submit Your Inquiry</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="landing-footer">
+    <span>InquireGuard</span> — AI-Based Secure Customer Inquiry Management System &copy; 2026 |
+    <span>AI-Solutions Ltd</span>, Sunderland, United Kingdom
+  </footer>
+
+<!-- ── Chatbot Widget ── -->
+<div id="chatbot-btn" onclick="toggleChat()" style="
+  position: fixed; bottom: 28px; right: 28px; z-index: 1000;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, #1E5FA8, #3B9EDD);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; box-shadow: 0 4px 20px rgba(59,158,221,0.4);
+  transition: transform .2s, box-shadow .2s;
+  font-size: 1.5rem;">
+  💬
+</div>
+
+<div id="chatbot-window" style="
+  position: fixed; bottom: 96px; right: 28px; z-index: 1000;
+  width: 340px; height: 500px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+  display: none; flex-direction: column;
+  overflow: hidden;">
+
+  <!-- Header -->
+  <div style="
+    background: linear-gradient(135deg, #1E5FA8, #3B9EDD);
+    padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between;">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div style="
+        width: 36px; height: 36px; border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.1rem;">🤖</div>
+      <div>
+        <div style="color:#fff; font-weight:700; font-size:.95rem;">AI-Solutions Bot</div>
+        <div style="color:rgba(255,255,255,0.7); font-size:.75rem;">● Online</div>
+      </div>
+    </div>
+    <span onclick="toggleChat()" style="
+      color:rgba(255,255,255,0.8); cursor:pointer; font-size:1.2rem;
+      padding: 4px 8px;">✕</span>
+  </div>
+
+  <!-- Messages -->
+  <div id="chat-messages" style="
+    flex: 1; overflow-y: auto; padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+    background: var(--bg);">
+  </div>
+
+  <!-- Input -->
+  <div style="
+    padding: 12px 16px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex; gap: 8px;">
+    <input id="chat-input" type="text"
+      placeholder="Type a message or click a button..."
+      onkeydown="if(event.key==='Enter') sendMessage()"
+      style="
+        flex: 1; padding: 10px 14px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 20px; color: var(--text);
+        font-size: .88rem; outline: none;">
+    <button onclick="sendMessage()" style="
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--accent); border: none;
+      color: #fff; cursor: pointer; font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;">➤</button>
+  </div>
+</div>
+
+<script>
+  const quickReplies = [
+    { label: '🏢 About Us',       response: "AI-Solutions is a forward-thinking AI startup based in Sunderland, UK. We specialise in delivering cutting-edge AI-powered software solutions to businesses across multiple industries, helping them accelerate digital transformation through intelligent automation and innovation." },
+    { label: '🛠️ Our Services',   response: "We offer: 🤖 AI Virtual Assistants, 🔒 Secure Authentication Systems, 📊 Business Intelligence & Analytics, ⚙️ Process Automation, ☁️ Cloud Integration, and 🛡️ Cybersecurity Solutions. Which service would you like to know more about?" },
+    { label: '📍 Our Location',   response: "📍 AI-Solutions Ltd\n10 High Street West\nSunderland, SR1 1PP\nUnited Kingdom" },
+    { label: '📞 Contact Us',     response: "You can reach us at:\n📧 contact@ai-solutions.com\n📞 +44 191 567 8900\n🕐 Monday – Friday, 9AM – 5PM (GMT)\n\nOr click 'Submit Inquiry' to send us a message!" },
+    { label: '📋 Submit Inquiry', response: "To submit an inquiry, click the 'Submit an Inquiry' button on this page or visit our contact form. Fill in your details and message and our team will get back to you within 24 hours! 📋" },
+    { label: '🔒 About Security', response: "InquireGuard uses enterprise-grade security including:\n🔐 Multi-Factor Authentication (MFA)\n🛡️ Secure password encryption\n🤖 Google reCAPTCHA protection\n📧 Device verification via email\n⏱️ Account lockout after failed attempts\n\nYour data is always safe with us!" },
+    { label: '⚙️ How It Works',  response: "Here's how InquireGuard works:\n1️⃣ Customer submits an inquiry through our public form\n2️⃣ Admin receives an email notification instantly\n3️⃣ Admin logs in securely using 3-layer MFA\n4️⃣ AI categorises the inquiry automatically\n5️⃣ Admin reviews and responds to the inquiry\n\nSimple, secure, and efficient! 🚀" },
+  ];
+
+  function addMessage(text, isUser) {
+    const messages = document.getElementById('chat-messages');
+    const msg = document.createElement('div');
+    msg.style.cssText = `
+      max-width: 85%; padding: 10px 14px;
+      border-radius: ${isUser ? '16px 16px 4px 16px' : '16px 16px 16px 4px'};
+      background: ${isUser ? 'var(--accent)' : 'var(--surface)'};
+      color: ${isUser ? '#fff' : 'var(--text)'};
+      border: ${isUser ? 'none' : '1px solid var(--border)'};
+      font-size: .88rem; line-height: 1.6;
+      align-self: ${isUser ? 'flex-end' : 'flex-start'};
+      white-space: pre-line;
+    `;
+    msg.textContent = text;
+    messages.appendChild(msg);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function addQuickReplies() {
+    const messages = document.getElementById('chat-messages');
+    const wrap = document.createElement('div');
+    wrap.id = 'quick-reply-wrap';
+    wrap.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;';
+
+    quickReplies.forEach(qr => {
+      const btn = document.createElement('button');
+      btn.textContent = qr.label;
+      btn.style.cssText = `
+        padding: 7px 12px; border-radius: 20px; font-size: .78rem;
+        background: var(--surface2); border: 1px solid var(--border);
+        color: var(--text); cursor: pointer;
+        transition: border-color .2s, background .2s;
+      `;
+      btn.onmouseover = () => { btn.style.borderColor = 'var(--accent)'; btn.style.background = 'rgba(59,158,221,0.10)'; };
+      btn.onmouseout  = () => { btn.style.borderColor = 'var(--border)';  btn.style.background = 'var(--surface2)'; };
+      btn.onclick = () => {
+        const old = document.getElementById('quick-reply-wrap');
+        if (old) old.remove();
+        addMessage(qr.label, true);
+        setTimeout(() => {
+          addMessage(qr.response, false);
+          setTimeout(() => addQuickReplies(), 400);
+        }, 500);
+      };
+      wrap.appendChild(btn);
+    });
+
+    messages.appendChild(wrap);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const old = document.getElementById('quick-reply-wrap');
+    if (old) old.remove();
+
+    addMessage(text, true);
+    input.value = '';
+
+    setTimeout(() => {
+      addMessage("I understand you typed a message! For the best experience, please use the quick reply buttons below to get information about AI-Solutions. 😊", false);
+      setTimeout(() => addQuickReplies(), 400);
+    }, 500);
+  }
+
+  function toggleChat() {
+    const win = document.getElementById('chatbot-window');
+    const isHidden = win.style.display === 'none' || win.style.display === '';
+    win.style.display = isHidden ? 'flex' : 'none';
+
+    if (isHidden && document.getElementById('chat-messages').children.length === 0) {
+      setTimeout(() => {
+        addMessage("👋 Hi! I'm the AI-Solutions virtual assistant. How can I help you today?", false);
+        setTimeout(() => addQuickReplies(), 400);
+      }, 300);
+    }
+  }
+</script>
+</body>
+</html>
